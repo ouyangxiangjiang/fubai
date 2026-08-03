@@ -1,5 +1,5 @@
 /**
- * 通用功能：时间检查、多语言翻译、导航控制
+ * 通用功能：时间检查、多语言翻译、导航控制、Service Worker 更新检测
  */
 
 // ========== 多语言翻译表 ==========
@@ -39,7 +39,9 @@ const translations = {
         micError: '无法访问麦克风，请授予权限。',
         browserHint: '您的浏览器可能不支持语音输入，建议使用 Chrome 或 Edge。',
         shared: '这首诗已匿名放入诗廊。',
-        noText: '请先输入一些文字。'
+        noText: '请先输入一些文字。',
+        updateAvailable: '镜子已更新，轻触刷新页面。',
+        offlineMsg: '网络未连接，镜子无法在此刻显现。'
     },
     'en': {
         title: '浮白 · Fubai',
@@ -76,7 +78,9 @@ const translations = {
         micError: 'Cannot access microphone. Please grant permission.',
         browserHint: 'Your browser may not support voice input. Please use Chrome or Edge.',
         shared: 'This poem has been anonymously added to the gallery.',
-        noText: 'Please write something first.'
+        noText: 'Please write something first.',
+        updateAvailable: 'Mirror updated. Tap to refresh.',
+        offlineMsg: 'No connection. The mirror cannot appear right now.'
     },
     'ja': {
         title: '浮白 · Fuhaku',
@@ -113,7 +117,9 @@ const translations = {
         micError: 'マイクにアクセスできません。許可してください。',
         browserHint: 'お使いのブラウザは音声入力に対応していない可能性があります。Chrome または Edge をご利用ください。',
         shared: 'この詩は匿名で詩廊に追加されました。',
-        noText: 'まず何か書いてください。'
+        noText: 'まず何か書いてください。',
+        updateAvailable: '鏡が更新されました。タップして更新。',
+        offlineMsg: '接続がありません。今は鏡を現せません。'
     }
 };
 
@@ -170,4 +176,30 @@ function updateActionArea() {
             <p style="color:var(--fade);">${t('closedSub')}</p>
         `;
     }
+}
+
+// ========== 网络状态检测（导出供 night.html 使用） ==========
+function isOnline() {
+    return navigator.onLine;
+}
+
+// ========== Service Worker 更新检测 ==========
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(registration => {
+        registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    const updateBanner = document.createElement('div');
+                    updateBanner.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#e0e0e0;padding:0.5rem 1.5rem;border:1px solid #333;font-size:0.8rem;z-index:999;cursor:pointer;text-align:center;';
+                    updateBanner.textContent = t('updateAvailable');
+                    updateBanner.addEventListener('click', () => {
+                        newWorker.postMessage('skipWaiting');
+                        window.location.reload();
+                    });
+                    document.body.appendChild(updateBanner);
+                }
+            });
+        });
+    });
 }

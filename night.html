@@ -45,9 +45,21 @@
         async function init() {
             await storage.open();
 
-            // 检查时间，非开放时段跳回首页
+            // 检查时间
             if (!isOpen()) {
                 window.location.href = 'index.html';
+                return;
+            }
+
+            // 检查网络
+            if (!navigator.onLine) {
+                waveform.innerHTML = '🌙';
+                const offlineMsg = document.createElement('p');
+                offlineMsg.style.cssText = 'color:var(--fade);text-align:center;margin-top:2rem;';
+                offlineMsg.textContent = t('offlineMsg');
+                document.querySelector('.mirror-container').appendChild(offlineMsg);
+                btnToggle.style.display = 'none';
+                statusDiv.textContent = '';
                 return;
             }
 
@@ -56,11 +68,10 @@
             btnEnd.textContent = t('endBtn');
             statusDiv.textContent = t('paused');
 
-            // 检测是否支持语音
+            // 检测语音支持
             const isSpeechSupported = ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
             if (!isSpeechSupported) {
-                // 降级为文本输入模式
                 waveform.innerHTML = '✍️';
                 statusDiv.textContent = t('textFallback');
 
@@ -88,7 +99,6 @@
                     statusDiv.textContent = t('inputted');
                 });
             } else {
-                // 语音模式
                 btnToggle.addEventListener('click', toggleListening);
             }
 
@@ -106,7 +116,6 @@
         function startListening() {
             try {
                 speechInstance = new MirrorSpeech(
-                    // onResult
                     (result) => {
                         if (result.final) {
                             finalTranscript += result.final;
@@ -117,7 +126,6 @@
                         }
                         userSpeechDiv.textContent = finalTranscript + ' ' + (result.interim || '');
                     },
-                    // onEnd
                     () => {
                         isListening = false;
                         btnToggle.textContent = t('resumeBtn');
@@ -125,14 +133,14 @@
                         statusDiv.textContent = t('paused');
                         btnEnd.style.display = 'block';
                     },
-                    // onError
                     (error) => {
                         console.error('Speech error:', error);
                         statusDiv.textContent = t('speechError');
                         isListening = false;
                         btnToggle.textContent = t('startBtn');
                         waveform.classList.remove('active');
-                    }
+                    },
+                    currentLang  // 传入语言
                 );
                 speechInstance.start();
                 isListening = true;

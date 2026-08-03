@@ -7,8 +7,18 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#000000">
+    <style>
+        body.dawn-body {
+            background: linear-gradient(to bottom, #000000 0%, #1a1a1a 40%, #2d2d2d 70%, #3a3a3a 100%);
+            animation: dawnFade 3s ease-in-out forwards;
+        }
+        @keyframes dawnFade {
+            from { opacity: 0.8; }
+            to { opacity: 1; }
+        }
+    </style>
 </head>
-<body>
+<body class="dawn-body">
     <div class="container">
         <h2 id="dawn-title"></h2>
         <p class="dawn-message" id="dawn-msg"></p>
@@ -33,7 +43,6 @@
             const mood = localStorage.getItem('fubai-mood') || '';
             const poem = generatePoem(mood, lang);
 
-            // 填充界面文本
             document.getElementById('dawn-title').textContent = t('dawnTitle');
             document.getElementById('dawn-msg').textContent = t('dawnMsg');
             document.getElementById('poem-display').textContent = poem;
@@ -42,13 +51,11 @@
             document.getElementById('btn-share').textContent = t('shareBtn');
             document.getElementById('btn-back').textContent = t('backBtn');
 
-            // 清空所有数据
             await storage.clearAll();
             localStorage.removeItem('fubai-mood');
             localStorage.removeItem('fubai-poem-lang');
             document.getElementById('clear-status').textContent = t('cleared');
 
-            // 分享到诗廊
             document.getElementById('btn-share').addEventListener('click', () => {
                 const gallery = JSON.parse(localStorage.getItem('fubai-gallery') || '[]');
                 gallery.push({

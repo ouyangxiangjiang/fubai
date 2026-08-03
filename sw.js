@@ -1,8 +1,10 @@
 /**
  * Service Worker - 浮白
  * 缓存应用壳，不缓存任何用户数据路径
+ * 支持更新检测与提示
  */
-const CACHE_NAME = 'fubai-v1';
+
+const CACHE_NAME = 'fubai-v2'; // 更新文件后递增版本号
 const CORE_ASSETS = [
     '/',
     '/index.html',
@@ -48,4 +50,11 @@ self.addEventListener('fetch', (event) => {
             })
             .catch(() => caches.match(event.request))
     );
+});
+
+// 监听页面消息，用于手动触发 skipWaiting
+self.addEventListener('message', (event) => {
+    if (event.data === 'skipWaiting') {
+        self.skipWaiting();
+    }
 });

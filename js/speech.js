@@ -1,17 +1,25 @@
 /**
  * 语音识别模块
  * 使用 Web Speech API，数据完全本地处理
+ * 支持根据当前界面语言自动切换识别语言
  */
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 class MirrorSpeech {
-    constructor(onResult, onEnd, onError) {
+    constructor(onResult, onEnd, onError, lang = 'zh-CN') {
         if (!SpeechRecognition) {
             throw new Error('Speech recognition not supported');
         }
         this.recognition = new SpeechRecognition();
-        this.recognition.lang = 'zh-CN';
+
+        // 根据当前语言设置语音识别语言
+        const langMap = {
+            'zh-CN': 'zh-CN',
+            'en': 'en-US',
+            'ja': 'ja-JP'
+        };
+        this.recognition.lang = langMap[lang] || 'zh-CN';
         this.recognition.interimResults = true;
         this.recognition.continuous = true;
         this.recognition.maxAlternatives = 1;
