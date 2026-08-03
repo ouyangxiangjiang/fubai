@@ -1,0 +1,227 @@
+:root {
+    --bg: #000;
+    --text: #e0e0e0;
+    --accent: #f5a623;
+    --fade: #555;
+    --border: #222;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+.container {
+    max-width: 420px;
+    width: 100%;
+}
+
+.title {
+    font-size: 3rem;
+    letter-spacing: 0.3em;
+    margin-bottom: 2rem;
+    font-weight: 400;
+}
+
+.subtitle {
+    color: var(--fade);
+    margin-bottom: 2rem;
+    line-height: 1.8;
+}
+
+.hours {
+    color: var(--fade);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    border: 1px solid var(--text);
+    color: var(--text);
+    text-decoration: none;
+    transition: all 0.3s;
+    margin: 0.5rem;
+    cursor: pointer;
+    background: transparent;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.btn:hover {
+    background: var(--text);
+    color: var(--bg);
+}
+
+.btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn-block {
+    display: block;
+    width: 100%;
+    margin: 0.75rem 0;
+}
+
+.language-switcher {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+}
+
+.lang-link {
+    color: var(--fade);
+    text-decoration: none;
+    margin: 0 0.25rem;
+}
+
+.lang-link:hover {
+    color: var(--text);
+}
+
+.lang-sep {
+    color: var(--fade);
+}
+
+.footer {
+    margin-top: 3rem;
+    color: var(--fade);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+}
+
+.footer a {
+    color: var(--fade);
+    text-decoration: none;
+}
+
+.footer a:hover {
+    color: var(--text);
+}
+
+/* 深夜对话页 */
+.mirror-container {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+
+.waveform {
+    width: 60px;
+    height: 60px;
+    border: 1px solid var(--fade);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    font-size: 1.5rem;
+}
+
+.waveform.active {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.5; }
+}
+
+.user-speech {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    min-height: 3rem;
+    word-break: break-word;
+    line-height: 1.7;
+}
+
+.mirror-reflection {
+    color: var(--fade);
+    font-style: italic;
+    min-height: 3rem;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+}
+
+#text-input {
+    width: 100%;
+    height: 120px;
+    background: #111;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+}
+
+#text-input::placeholder {
+    color: #444;
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.status-text {
+    color: var(--fade);
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+/* 黎明页 */
+.poem-box {
+    margin: 2rem 0;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    font-style: italic;
+    line-height: 2;
+    white-space: pre-line;
+}
+
+.dawn-message {
+    color: var(--fade);
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+}
+
+/* 诗廊 */
+.gallery-list {
+    list-style: none;
+    text-align: left;
+}
+
+.gallery-item {
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+}
+
+.gallery-item p {
+    font-style: italic;
+    line-height: 1.8;
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浮白</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+</head>
+<body>
+    <div class="container">
+        <h2 id="dawn-title"></h2>
+        <p class="dawn-message" id="dawn-msg"></p>
+        <div class="poem-box" id="poem-display"></div>
+        <p class="dawn-message" id="dawn-clear"></p>
+        <p class="dawn-message" id="dawn-return"></p>
+        <div>
+            <button class="btn" id="btn-share"></button>
+            <a href="index.html" class="btn" id="btn-back"></a>
+        </div>
+        <p class="status-text" id="clear-status"></p>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/poem.js"></script>
+    <script>
+        async function init() {
+            await storage.open();
+
+            const lang = localStorage.getItem('fubai-poem-lang') || getUserLanguage();
+            const mood = localStorage.getItem('fubai-mood') || '';
+            const poem = generatePoem(mood, lang);
+
+            // 填充界面文本
+            document.getElementById('dawn-title').textContent = t('dawnTitle');
+            document.getElementById('dawn-msg').textContent = t('dawnMsg');
+            document.getElementById('poem-display').textContent = poem;
+            document.getElementById('dawn-clear').textContent = t('dawnClear');
+            document.getElementById('dawn-return').textContent = t('dawnReturn');
+            document.getElementById('btn-share').textContent = t('shareBtn');
+            document.getElementById('btn-back').textContent = t('backBtn');
+
+            // 清空所有数据
+            await storage.clearAll();
+            localStorage.removeItem('fubai-mood');
+            localStorage.removeItem('fubai-poem-lang');
+            document.getElementById('clear-status').textContent = t('cleared');
+
+            // 分享到诗廊
+            document.getElementById('btn-share').addEventListener('click', () => {
+                const gallery = JSON.parse(localStorage.getItem('fubai-gallery') || '[]');
+                gallery.push({
+                    poem: poem,
+                    date: new Date().toLocaleDateString(),
+                    lang: lang
+                });
+                localStorage.setItem('fubai-gallery', JSON.stringify(gallery));
+                alert(t('shared'));
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>

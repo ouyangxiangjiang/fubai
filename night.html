@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浮白</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+</head>
+<body>
+    <div class="mirror-container">
+        <div class="waveform" id="waveform">🎙️</div>
+        <div class="user-speech" id="user-speech"></div>
+        <div class="mirror-reflection" id="mirror-reflection"></div>
+        <div class="controls" id="controls">
+            <button class="btn btn-block" id="btn-toggle"></button>
+            <button class="btn btn-block" id="btn-end" style="display:none;"></button>
+        </div>
+        <p class="status-text" id="status"></p>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/mirror.js"></script>
+    <script src="js/poem.js"></script>
+    <script src="js/speech.js"></script>
+    <script>
+        // 页面状态
+        let speechInstance = null;
+        let isListening = false;
+        let finalTranscript = '';
+        let currentLang = getUserLanguage();
+
+        // DOM 元素
+        const btnToggle = document.getElementById('btn-toggle');
+        const btnEnd = document.getElementById('btn-end');
+        const userSpeechDiv = document.getElementById('user-speech');
+        const mirrorReflectionDiv = document.getElementById('mirror-reflection');
+        const statusDiv = document.getElementById('status');
+        const waveform = document.getElementById('waveform');
+        const controls = document.getElementById('controls');
+
+        // 初始化
+        async function init() {
+            await storage.open();
+
+            // 检查时间，非开放时段跳回首页
+            if (!isOpen()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // 初始化界面文本
+            btnToggle.textContent = t('startBtn');
+            btnEnd.textContent = t('endBtn');
+            statusDiv.textContent = t('paused');
+
+            // 检测是否支持语音
+            const isSpeechSupported = ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+
+            if (!isSpeechSupported) {
+                // 降级为文本输入模式
+                waveform.innerHTML = '✍️';
+                statusDiv.textContent = t('textFallback');
+
+                const textInput = document.createElement('textarea');
+                textInput.id = 'text-input';
+                textInput.placeholder = t('textPlaceholder');
+                controls.insertBefore(textInput, btnToggle);
+
+                btnToggle.textContent = t('textBtn');
+                btnToggle.addEventListener('click', () => {
+                    const text = document.getElementById('text-input').value.trim();
+                    if (!text) {
+                        alert(t('noText'));
+                        return;
+                    }
+                    finalTranscript = text;
+                    userSpeechDiv.textContent = text;
+                    storage.saveFragment(text, true);
+
+                    const reflection = generateReflection(text, currentLang);
+                    mirrorReflectionDiv.textContent = reflection;
+                    storage.saveFragment(reflection, false);
+
+                    btnEnd.style.display = 'block';
+                    statusDiv.textContent = t('inputted');
+                });
+            } else {
+                // 语音模式
+                btnToggle.addEventListener('click', toggleListening);
+            }
+
+            btnEnd.addEventListener('click', endSession);
+        }
+
+        function toggleListening() {
+            if (!isListening) {
+                startListening();
+            } else {
+                stopListening();
+            }
+        }
+
+        function startListening() {
+            try {
+                speechInstance = new MirrorSpeech(
+                    // onResult
+                    (result) => {
+                        if (result.final) {
+                            finalTranscript += result.final;
+                            storage.saveFragment(result.final, true);
+                            const reflection = generateReflection(finalTranscript, currentLang);
+                            mirrorReflectionDiv.textContent = reflection;
+                            storage.saveFragment(reflection, false);
+                        }
+                        userSpeechDiv.textContent = finalTranscript + ' ' + (result.interim || '');
+                    },
+                    // onEnd
+                    () => {
+                        isListening = false;
+                        btnToggle.textContent = t('resumeBtn');
+                        waveform.classList.remove('active');
+                        statusDiv.textContent = t('paused');
+                        btnEnd.style.display = 'block';
+                    },
+                    // onError
+                    (error) => {
+                        console.error('Speech error:', error);
+                        statusDiv.textContent = t('speechError');
+                        isListening = false;
+                        btnToggle.textContent = t('startBtn');
+                        waveform.classList.remove('active');
+                    }
+                );
+                speechInstance.start();
+                isListening = true;
+                btnToggle.textContent = t('pauseBtn');
+                waveform.classList.add('active');
+                statusDiv.textContent = t('listening');
+                btnEnd.style.display = 'none';
+            } catch (e) {
+                alert(t('micError'));
+            }
+        }
+
+        function stopListening() {
+            if (speechInstance) {
+                speechInstance.stop();
+            }
+            isListening = false;
+            btnToggle.textContent = t('resumeBtn');
+            waveform.classList.remove('active');
+            statusDiv.textContent = t('paused');
+            btnEnd.style.display = 'block';
+        }
+
+        function endSession() {
+            if (speechInstance) {
+                speechInstance.stop();
+            }
+            const mood = extractMood(finalTranscript, currentLang);
+            localStorage.setItem('fubai-mood', mood);
+            localStorage.setItem('fubai-poem-lang', currentLang);
+            window.location.href = 'dawn.html';
+        }
+
+        init();
+    </script>
+</body>
+</html>

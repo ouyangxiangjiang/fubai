@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浮白</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+</head>
+<body>
+    <div class="container">
+        <h2 id="gallery-title"></h2>
+        <p style="color:var(--fade);margin:1rem 0;" id="gallery-desc"></p>
+        <ul class="gallery-list" id="gallery-list"></ul>
+        <a href="index.html" class="btn" style="margin-top:2rem;" id="btn-back"></a>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        function loadGallery() {
+            document.getElementById('gallery-title').textContent = t('galleryTitle');
+            document.getElementById('gallery-desc').textContent = t('galleryDesc');
+            document.getElementById('btn-back').textContent = t('backBtn');
+
+            const gallery = JSON.parse(localStorage.getItem('fubai-gallery') || '[]');
+            const list = document.getElementById('gallery-list');
+
+            if (gallery.length === 0) {
+                list.innerHTML = `<li style="color:var(--fade);">${t('galleryEmpty')}</li>`;
+                return;
+            }
+
+            list.innerHTML = gallery.slice().reverse().map(item => `
+                <li class="gallery-item">
+                    <p>${item.poem.replace(/\n/g, '<br>')}</p>
+                    <small style="color:var(--fade);">${item.date}</small>
+                </li>
+            `).join('');
+        }
+
+        loadGallery();
+    </script>
+</body>
+</html>
